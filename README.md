@@ -47,3 +47,15 @@ Open the run and read the red line. The usual causes:
 - To go back to a working version: open the last green commit on GitHub, copy its files back, and commit.
 
 If a quick page update does not show on the live site, the script notices and does a full deploy by itself.
+
+## How the models were built
+
+The research notebook is `research/transformer_fdd_rul.ipynb`, with its saved versions from September 25 to 28, 2026 in this repository's history. It covers:
+
+- **Data checks:** every transformer's file has the four gases H2, CO, C2H4 and C2H2, 420 readings in time order, no missing or negative values. It also checks for duplicates and overlap between the training and test sets.
+- **Preprocessing:** each gas is scaled with `log1p(x / median)` and then standardised, using only the training data. The same code ships to the app as `artifacts/tx_preprocessing.py`.
+- **Fault diagnosis (FDD):** a GRU classifier in PyTorch for the four fault classes, trained with class weights and early stopping on macro-F1.
+- **Remaining useful life (RUL):** a Conv1D and GRU model in TensorFlow, with an error interval in days.
+- **Testing and packaging:** one evaluation on the unseen test transformers, system tests for bad inputs, and the export that became `artifacts/` and `samples/`.
+
+The notebook runs in Google Colab. Changing it does not change the live site.
